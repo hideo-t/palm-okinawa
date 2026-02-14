@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>手のひら沖縄 - あなたに合った沖縄スポット診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 10px;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+            touch-action: manipulation;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #e9ecef;
+        }
+        
+        .btn:hover, .btn:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .camera-area {
+            text-align: center;
+            padding: 30px 20px;
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+        
+        .palm-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+        
+        .uploaded-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+        
+        .choices {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .choice-btn {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .choice-btn:hover {
+            border-color: #FF6B6B;
+            background: #fff5f5;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .result-type {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .result-type h2 {
+            font-size: 24px;
+            color: #FF6B6B;
+            margin-bottom: 10px;
+        }
+        
+        .result-description {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #666;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .recommendations {
+            margin-top: 20px;
+        }
+        
+        .recommendation-category {
+            margin-bottom: 25px;
+        }
+        
+        .category-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .spot-list {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .spot-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #FF6B6B;
+        }
+        
+        .spot-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .spot-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        .share-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            margin: 5px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .share-twitter {
+            background: #1da1f2;
+            color: white;
+        }
+        
+        .share-line {
+            background: #00b900;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF6B6B;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #palmCanvas {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .hand-guide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 250px;
+            border: 3px dashed #FF6B6B;
+            border-radius: 100px 100px 50px 50px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        .analysis-points {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .analysis-point {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+        
+        .point-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .point-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF6B6B;
+        }
+        
+        .story-image {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #FFE4E1, #FFF0F5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌺 手のひら沖縄</h1>
+            <p>あなたの手相から、運命の沖縄スポットを診断</p>
+        </div>
+
+        <!-- スタート画面 -->
+        <div id="startScreen" class="screen active">
+            <div class="card">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <img src="assets/illustrations/stories/story_01_base.png" 
+                         alt="手のひら沖縄のイメージ" 
+                         class="story-image"
+                         onerror="this.style.background='linear-gradient(45deg, #667eea, #764ba2)'; this.innerHTML='🏝️✋'; this.style.color='white';">
+                </div>
+                <h2 style="text-align: center; margin-bottom: 20px; color: #333;">手のひらを撮影するだけで<br>あなたにぴったりの沖縄が見つかる</h2>
+                <p style="text-align: center; margin-bottom: 25px; color: #666; font-size: 14px;">7つの手相線を分析して、性格に合った「食べる」「見る」「遊ぶ」スポットをご提案します</p>
+                <button class="btn btn-primary" onclick="startDiagnosis()">📸 手のひら診断を始める</button>
+                <button class="btn btn-secondary" onclick="startQuestions()">🎯 質問で診断する</button>
+            </div>
+        </div>
+
+        <!-- カメラ撮影画面 -->
+        <div id="cameraScreen" class="screen">
+            <div class="card">
+                <h2 style="text-align: center; margin-bottom: 20px;">手のひらを撮影してください</h2>
+                <div class="camera-area" style="position: relative;">
+                    <div class="hand-guide"></div>
+                    <div class="palm-icon">✋</div>
+                    <p style="margin-bottom: 15px;">手のひらをガイドに合わせてください</p>
+                    <input type="file" id="palmImage" accept="image/*" capture="environment" style="display: none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('palmImage').click()">📷 撮影する</button>
+                </div>
+                <button class="btn btn-secondary" onclick="showScreen('startScreen')">← 戻る</button>
+            </div>
+        </div>
+
+        <!-- 手相解析画面 -->
+        <div id="analysisScreen" class="screen">
+            <div class="card">
+                <h2 style="text-align: center; margin-bottom: 20px;">手相を解析しています...</h2>
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>7つの主要線を分析中</p>
+                </div>
+                <canvas id="palmCanvas" width="300" height="400"></canvas>
+                <div class="analysis-points">
+                    <div class="analysis-point">
+                        <div class="point-label">生命線</div>
+                        <div class="point-value" id="lifeLine">-</div>
+                    </div>
+                    <div class="analysis-point">
+                        <div class="point-label">知能線</div>
+                        <div class="point-value" id="headLine">-</div>
+                    </div>
+                    <div class="analysis-point">
+                        <div class="point-label">感情線</div>
+                        <div class="point-value" id="heartLine">-</div>
+                    </div>
+                    <div class="analysis-point">
+                        <div class="point-label">運命線</div>
+                        <div class="point-value" id="fateLine">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 質問診断画面 -->
+        <div id="questionScreen" class="screen">
+            <div class="card">
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                <div class="question" id="questionText"></div>
+                <div class="choices" id="choicesContainer"></div>
+                <button class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn" style="display: none;">← 前の質問</button>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="resultScreen" class="screen">
+            <div class="card">
+                <div class="result-type">
+                    <h2 id="resultType"></h2>
+                    <div id="resultDescription" class="result-description"></div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="resultChart" width="300" height="300"></canvas>
+                </div>
+                
+                <div class="recommendations" id="recommendations"></div>
+                
+                <div class="share-section">
+                    <h3 style="margin-bottom: 15px;">結果をシェア</h3>
+                    <a href="#" class="share-btn share-twitter" id="shareTwitter">🐦 Twitter</a>
+                    <a href="#" class="share-btn share-line" id="shareLine">💬 LINE</a>
+                </div>
+                
+                <button class="btn btn-primary" onclick="restart()" style="margin-top: 20px;">🔄 もう一度診断する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データ定義
+        const PERSONALITY_TYPES = {
+            'sea_creator': {
+                name: '🌊 海風クリエイター型',
+                description: '感性豊かで創造性に富んだあなた。美しい景色やアートに心を奪われ、自分なりの感性で沖縄を楽しみたいタイプです。穏やかな海辺で創作活動をしたり、地元アーティストとの出会いを楽しんだりすることを好みます。',
+                traits: { creativity: 90, sensitivity: 85, adventure: 60, social: 70, relaxation: 80, gourmet: 75, nature: 85 }
+            },
+            'sun_energy': {
+                name: '☀️ 太陽エネルギー型',
+                description: '活動的で情熱的なあなた。沖縄の太陽のように明るく、エネルギッシュに行動することを好みます。アクティブな体験やチャレンジを通じて、沖縄の魅力を全身で感じたいタイプです。',
+                traits: { creativity: 70, sensitivity: 60, adventure: 95, social: 85, relaxation: 50, gourmet: 80, nature: 75 }
+            },
+            'healing_harmony': {
+                name: '🌿 癒し調和型',
+                description: 'バランス感覚に優れ、心の平和を大切にするあなた。沖縄の自然や文化に深く触れ、心身ともにリラックスできる体験を求めます。静かな場所でゆっくりと過ごすことを好むタイプです。',
+                traits: { creativity: 75, sensitivity: 90, adventure: 40, social: 65, relaxation: 95, gourmet: 70, nature: 90 }
+            },
+            'adventure_spirit': {
+                name: '🔥 アドベンチャー精神型',
+                description: '冒険心旺盛で挑戦を恐れないあなた。未知の体験や刺激的な活動を通じて、沖縄の隠れた魅力を発見したいタイプです。リスクを恐れず、新しいことにどんどんチャレンジします。',
+                traits: { creativity: 80, sensitivity: 55, adventure: 100, social: 75, relaxation: 45, gourmet: 85, nature: 80 }
+            },
+            'cultural_explorer': {
+                name: '🏛️ 文化探究型',
+                description: '知的好奇心が旺盛で、沖縄の歴史や文化に深い関心を持つあなた。表面的な観光ではなく、沖縄の本質的な魅力を理解したいと思うタイプです。学びながら旅を楽しみます。',
+                traits: { creativity: 85, sensitivity: 80, adventure: 65, social: 80, relaxation: 70, gourmet: 75, nature: 70 }
+            },
+            'social_butterfly': {
+                name: '🦋 社交バタフライ型',
+                description: '人とのつながりを大切にし、コミュニケーションを楽しむあなた。地元の人々との交流や、仲間と一緒に盛り上がれる体験を求めます。沖縄の温かい人柄に触れることを重視するタイプです。',
+                traits: { creativity: 70, sensitivity: 75, adventure: 75, social: 95, relaxation: 65, gourmet: 90, nature: 60 }
+            },
+            'gourmet_hunter': {
+                name: '🍽️ グルメハンター型',
+                description: '美味しいものへの探求心が強く、沖縄の食文化を深く味わいたいあなた。地元の食材や伝統的な調理法に興味を持ち、食を通じて沖縄の文化を理解したいタイプです。',
+                traits: { creativity: 75, sensitivity: 80, adventure: 60, social: 80, relaxation: 70, gourmet: 100, nature: 65 }
+            },
+            'nature_lover': {
+                name: '🌺 ネイチャーラバー型',
+                description: '自然への愛が深く、沖縄の豊かな生態系や美しい風景に心を奪われるあなた。都市部よりも自然あふれる場所を好み、環境に配慮した旅を心がけるタイプです。',
+                traits: { creativity: 80, sensitivity: 90, adventure: 70, social: 60, relaxation: 85, gourmet: 65, nature: 100 }
+            },
+            'romantic_dreamer': {
+                name: '💕 ロマンチックドリーマー型',
+                description: 'ロマンチックな体験や美しい瞬間を大切にするあなう。サンセットや星空など、心に残る美しい風景を求め、特別な人と特別な時間を過ごしたいタイプです。',
+                traits: { creativity: 85, sensitivity: 95, adventure: 55, social: 70, relaxation: 80, gourmet: 75, nature: 85 }
+            },
+            'wellness_seeker': {
+                name: '🧘 ウェルネスシーカー型',
+                description: '心と体の健康を重視し、沖縄でのリトリート体験を求めるあなた。ヨガやスパ、オーガニック食材など、内面からの美しさや健康を追求するタイプです。',
+                traits: { creativity: 70, sensitivity: 85, adventure: 50, social: 65, relaxation: 100, gourmet: 80, nature: 85 }
+            },
+            'family_treasure': {
+                name: '👨‍👩‍👧‍👦 ファミリートレジャー型',
+                description: '家族との時間を何より大切にし、みんなで楽しめる体験を求めるあなた。安全で楽しく、家族みんなが笑顔になれる沖縄の思い出作りを重視するタイプです。',
+                traits: { creativity: 75, sensitivity: 80, adventure: 65, social: 85, relaxation: 75, gourmet: 85, nature: 70 }
+            },
+            'photographer': {
+                name: '📸 フォトグラファー型',
+                description: '美しい瞬間を切り取ることに情熱を持つあなた。沖縄の絶景スポットやフォトジェニックな場所を巡り、思い出を写真に残したいタイプです。光と影、色彩の美しさに敏感です。',
+                traits: { creativity: 95, sensitivity: 85, adventure: 70, social: 60, relaxation: 65, gourmet: 65, nature: 90 }
+            },
+            'luxury_seeker': {
+                name: '✨ ラグジュアリーシーカー型',
+                description: '質の高い体験やサービスを求め、沖縄でも特別な時間を過ごしたいあなた。プレミアムなリゾート体験や、上質なホスピタリティを重視するタイプです。',
+                traits: { creativity: 70, sensitivity: 80, adventure: 60, social: 75, relaxation: 90, gourmet: 95, nature: 65 }
+            },
+            'spiritual_seeker': {
+                name: '🔮 スピリチュアルシーカー型',
+                description: 'スピリチュアルな体験や パワースポットに興味を持つあなた。沖縄の神聖な場所や伝統的な儀式、心の浄化につながる体験を求めるタイプです。',
+                traits: { creativity: 80, sensitivity: 100, adventure: 55, social: 60, relaxation: 85, gourmet: 60, nature: 90 }
+            },
+            'eco_conscious': {
+                name: '🌱 エココンシャス型',
+                description: '環境への配慮を重視し、持続可能な旅を心がけるあなた。沖縄の自然環境を守りながら楽しむ方法を模索し、エコツーリズムに関心を持つタイプです。',
+                traits: { creativity: 75, sensitivity: 85, adventure: 65, social: 70, relaxation: 75, gourmet: 70, nature: 100 }
+            },
+            'budget_smart': {
+                name: '💡 バジェットスマート型',
+                description: 'コストパフォーマンスを重視しながらも、沖縄を最大限楽しみたいあなた。工夫とリサーチで、お得で素晴らしい体験を見つけ出すのが得意なタイプです。',
+                traits: { creativity: 80, sensitivity: 70, adventure: 75, social: 85, relaxation: 70, gourmet: 80, nature: 75 }
+            }
+        };
+
+        const OKINAWA_SPOTS = {
+            eat: [
+                { name: '首里そば', location: '那覇市首里', description: '手打ち平打ち麺のコシと、カツオと豚骨ベースの透き通った上品なスープが特徴の行列店', types: ['cultural_explorer', 'gourmet_hunter', 'healing_harmony'] },
+                { name: 'すーまぬめぇ', location: '島尻郡八重瀬町', description: '赤瓦古民家で味わう、全部のせ「スペシャル」が名物のボリューム満点沖縄そば', types: ['family_treasure', 'gourmet_hunter', 'cultural_explorer'] },
+                { name: 'ジャック ステーキハウス', location: '那覇市西', description: 'アメリカ統治時代の雰囲気を残す老舗。リーズナブルでボリューム満点のステーキ', types: ['adventure_spirit', 'social_butterfly', 'sun_energy'] },
+                { name: 'キングタコス 金武本店', location: '国頭郡金武町', description: 'タコライスの元祖。ボリューム満点でインパクト抜群の「キンタコ」', types: ['adventure_spirit', 'social_butterfly', 'budget_smart'] },
+                { name: '浜辺の茶屋', location: '南城市玉城', description: '崖に張り付くように建つ絶景カフェ。コバルトブルーの海を眺めながらのんびり', types: ['romantic_dreamer', 'sea_creator', 'photographer'] },
+                { name: 'Cafe 薑黄花（くるくま）', location: '南城市知念', description: 'タイ政府公認の本格タイ料理が楽しめる、海を見渡す高台のカフェ', types: ['gourmet_hunter', 'cultural_explorer', 'luxury_seeker'] },
+                { name: '百年古家 大家', location: '名護市中山', description: '築120年以上の古民家でアグーしゃぶしゃぶ。テーマパーク的な人気店', types: ['cultural_explorer', 'family_treasure', 'luxury_seeker'] },
+                { name: 'oHacorte 港川本店', location: '浦添市港川', description: 'おしゃれな外人住宅街の人気フルーツタルト専門店', types: ['sea_creator', 'social_butterfly', 'photographer'] },
+                { name: '道の駅許田', location: '名護市許田', description: '沖縄自動車道の玄関口。揚げたてサーターアンダギーや沖縄天ぷらが絶品', types: ['family_treasure', 'budget_smart', 'nature_lover'] },
+                { name: 'とぅばらーま', location: '那覇市', description: '毎晩開催の三線ライブを楽しみながら、沖縄料理と泡盛を味わえる', types: ['cultural_explorer', 'social_butterfly', 'romantic_dreamer'] }
+            ],
+            see: [
+                { name: '沖縄美ら海水族館', location: '本部町石川', description: '世界最大級のジンベエザメ飼育で有名な「黒潮の海」大水槽が圧巻', types: ['family_treasure', 'nature_lover', 'photographer'] },
+                { name: '古宇利島 / 古宇利大橋', location: '今帰仁村古宇利', description: '長さ1,960mの大橋を渡る「神の島」。エメラルドグリーンの海と大橋の絶景', types: ['romantic_dreamer', 'photographer', 'nature_lover'] },
+                { name: '首里城公園', location: '那覇市首里', description: '琉球王国の象徴。復興に向けて歩む正殿や周辺の城壁、守礼門など見どころ多数', types: ['cultural_explorer', 'photographer', 'spiritual_seeker'] },
+                { name: '斎場御嶽', location: '南城市知念', description: '世界遺産。琉球最高聖地とされ、パワースポットとして人気', types: ['spiritual_seeker', 'cultural_explorer', 'healing_harmony'] },
+                { name: 'ガンガラーの谷', location: '南城市', description: '鍾乳洞が崩壊してできた谷のケイブカフェや、ガイドツアーで巡る大自然', types: ['nature_lover', 'adventure_spirit', 'cultural_explorer'] },
+                { name: '備瀬のフクギ並木', location: '本部町備瀬', description: '美ら海水族館近くの集落、フクギの生け垣が続くノスタルジックな散策路', types: ['healing_harmony', 'nature_lover', 'photographer'] },
+                { name: 'アメリカンビレッジ', location: '北谷町美浜', description: '観覧車をシンボルに、ショッピングやグルメが集まるおしゃれエリア', types: ['social_butterfly', 'family_treasure', 'photographer'] },
+                { name: '瀬長島ウミカジテラス', location: '豊見城市瀬長', description: '那覇空港近くの白い階段状リゾート施設。飛行機の離発着と夕日が楽しめる', types: ['romantic_dreamer', 'photographer', 'luxury_seeker'] },
+                { name: '今帰仁城跡', location: '今帰仁村今泊', description: '世界遺産。春は桜の名所、1月下旬から2月上旬にライトアップ開催', types: ['cultural_explorer', 'photographer', 'romantic_dreamer'] },
+                { name: '辺戸岬', location: '国頭村宜名真', description: '沖縄本島最北端の岬。断崖に打ち寄せる荒波の迫力と、晴れた日には与論島も望める', types: ['nature_lover', 'adventure_spirit', 'photographer'] }
+            ],
+            play: [
+                { name: '青の洞窟 ダイビング/シュノーケリング', location: '恩納村（真栄田岬）', description: '神秘的な青い光に包まれる洞窟で、カラフルな熱帯魚と泳げる沖縄屈指の人気アクティビティ', types: ['adventure_spirit', 'nature_lover', 'romantic_dreamer'] },
+                { name: 'パラセーリング', location: '北谷・沖縄市など', description: '上空100mから沖縄のエメラルドグリーンの海と街並みを一望できる絶景体験', types: ['adventure_spirit', 'photographer', 'sun_energy'] },
+                { name: 'シーサー作り体験', location: '読谷村・那覇・南部など', description: '沖縄の守り神シーサーを粘土から成形。世界に一つだけのオリジナルシーサー', types: ['sea_creator', 'cultural_explorer', 'family_treasure'] },
+                { name: '琉球ガラス作り体験', location: '那覇・北部など', description: '職人指導のもと、サンドブラストや吹きガラスでオリジナルの琉球ガラス作品を制作', types: ['sea_creator', 'cultural_explorer', 'luxury_seeker'] },
+                { name: 'マングローブカヌー/カヤック', location: '北部（慶佐次川など）', description: 'やんばるのマングローブ林をカヌーで探索。干潮時と満潮時で異なる表情を楽しめる', types: ['nature_lover', 'adventure_spirit', 'eco_conscious'] },
+                { name: '三線体験', location: '那覇・南部など', description: '沖縄の代表的な楽器・三線の弾き方を学べる。一曲弾けるようになる喜び', types: ['cultural_explorer', 'healing_harmony', 'social_butterfly'] },
+                { name: 'SUP（サップ）体験', location: '恩納村・南部など', description: '立った状態で海の上を散歩。初心者でも楽しめ、サンセット時は特にロマンチック', types: ['wellness_seeker', 'romantic_dreamer', 'nature_lover'] },
+                { name: '星空観測ツアー', location: '北部・辺戸岬など', description: '街明かりが少ないやんばるエリアで、満天の星空を専門ガイドと観察', types: ['romantic_dreamer', 'nature_lover', 'spiritual_seeker'] },
+                { name: 'キャニオニング', location: '北部・やんばる', description: '滝つぼに飛び込んだり、自然のウォータースライダーを滑ったりする本格派アクティビティ', types: ['adventure_spirit', 'sun_energy', 'nature_lover'] },
+                { name: '沖縄民族衣装（琉装）レンタル', location: '那覇・南部など', description: '華やかな琉球王国時代の衣装を着て、首里城や美しい街並みで記念撮影', types: ['cultural_explorer', 'photographer', 'romantic_dreamer'] }
+            ]
+        };
+
+        const QUESTIONS = [
+            {
+                question: "沖縄旅行で一番楽しみにしていることは？",
+                choices: [
+                    { text: "美しい海と自然を満喫したい", weights: { nature_lover: 3, romantic_dreamer: 2, healing_harmony: 2 } },
+                    { text: "沖縄の歴史や文化を学びたい", weights: { cultural_explorer: 3, spiritual_seeker: 2 } },
+                    { text: "美味しい沖縄グルメを食べ歩きたい", weights: { gourmet_hunter: 3, social_butterfly: 2 } },
+                    { text: "アクティブな体験や冒険をしたい", weights: { adventure_spirit: 3, sun_energy: 2 } }
+                ]
+            },
+            {
+                question: "休日の過ごし方として一番近いのは？",
+                choices: [
+                    { text: "家でゆっくりと読書や映画鑑賞", weights: { healing_harmony: 3, wellness_seeker: 2 } },
+                    { text: "友人や家族と賑やかに過ごす", weights: { social_butterfly: 3, family_treasure: 2 } },
+                    { text: "アウトドアで体を動かす", weights: { adventure_spirit: 2, sun_energy: 3, nature_lover: 2 } },
+                    { text: "創作活動や趣味に没頭する", weights: { sea_creator: 3, photographer: 2 } }
+                ]
+            },
+            {
+                question: "旅行先でのSNS投稿について",
+                choices: [
+                    { text: "絶景スポットの写真をたくさん投稿したい", weights: { photographer: 3, romantic_dreamer: 2 } },
+                    { text: "美味しい料理の写真を自慢したい", weights: { gourmet_hunter: 3, social_butterfly: 2 } },
+                    { text: "あまり投稿せず、その場の体験を大切にしたい", weights: { healing_harmony: 2, spiritual_seeker: 3, wellness_seeker: 2 } },
+                    { text: "仲間との楽しい様子をシェアしたい", weights: { social_butterfly: 3, family_treasure: 2 } }
+                ]
+            },
+            {
+                question: "沖縄で体験してみたいアクティビティは？",
+                choices: [
+                    { text: "ダイビングやシュノーケリングで海中世界を探検", weights: { adventure_spirit: 3, nature_lover: 2 } },
+                    { text: "伝統工芸体験でオリジナル作品を作る", weights: { sea_creator: 3, cultural_explorer: 2 } },
+                    { text: "スパやヨガでリラックス体験", weights: { wellness_seeker: 3, healing_harmony: 2 } },
+                    { text: "地元の人との交流や祭りへの参加", weights: { social_butterfly: 3, cultural_explorer: 2 } }
+                ]
+            },
+            {
+                question: "宿泊先を選ぶ際に重視するポイントは？",
+                choices: [
+                    { text: "リーズナブルで清潔、立地が良い", weights: { budget_smart: 3, family_treasure: 2 } },
+                    { text: "高級感があり、特別なサービスが受けられる", weights: { luxury_seeker: 3, romantic_dreamer: 2 } },
+                    { text: "自然に囲まれた静かな環境", weights: { nature_lover: 2, healing_harmony: 3, eco_conscious: 2 } },
+                    { text: "アクセスが良く、アクティビティが充実", weights: { adventure_spirit: 2, sun_energy: 3 } }
+                ]
+            },
+            {
+                question: "沖縄の海での過ごし方として最も魅力的なのは？",
+                choices: [
+                    { text: "ビーチでゆったりと日光浴", weights: { healing_harmony: 3, wellness_seeker: 2 } },
+                    { text: "マリンスポーツで思いっきり楽しむ", weights: { sun_energy: 3, adventure_spirit: 2 } },
+                    { text: "美しい海の写真撮影に没頭", weights: { photographer: 3, sea_creator: 2 } },
+                    { text: "家族や友人とワイワイ海遊び", weights: { family_treasure: 3, social_butterfly: 2 } }
+                ]
+            },
+            {
+                question: "沖縄の食文化について最も興味があるのは？",
+                choices: [
+                    { text: "伝統的な沖縄料理の歴史と背景", weights: { cultural_explorer: 3, gourmet_hunter: 2 } },
+                    { text: "地元の食材を使った創作料理", weights: { gourmet_hunter: 3, sea_creator: 2 } },
+                    { text: "体に優しいヘルシーな沖縄食材", weights: { wellness_seeker: 3, eco_conscious: 2 } },
+                    { text: "みんなでシェアして楽しめる料理", weights: { social_butterfly: 3, family_treasure: 2 } }
+                ]
+            },
+            {
+                question: "沖縄で一番心に残る体験をするとしたら？",
+                choices: [
+                    { text: "サンセットを眺めながらの特別なひととき", weights: { romantic_dreamer: 3, photographer: 2 } },
+                    { text: "パワースポットでの精神的な体験", weights: { spiritual_seeker: 3, healing_harmony: 2 } },
+                    { text: "地元の人との心温まる交流", weights: { social_butterfly: 3, cultural_explorer: 2 } },
+                    { text: "自分の限界に挑戦するアドベンチャー体験", weights: { adventure_spirit: 3, sun_energy: 2 } }
+                ]
+            }
+        ];
+
+        // アプリケーション状態
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let userScores = {};
+        let palmImageData = null;
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            // ファイル選択イベント
+            document.getElementById('palmImage').addEventListener('change', handleImageUpload);
+        });
+
+        // 画面切り替え
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // 診断開始
+        function startDiagnosis() {
+            showScreen('cameraScreen');
+        }
+
+        // 質問診断開始
+        function startQuestions() {
+            currentQuestionIndex = 0;
+            answers = {};
+            userScores = {};
+            showScreen('questionScreen');
+            showQuestion();
+        }
+
+        // 画像アップロード処理
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    palmImageData = e.target.result;
+                    analyzePalmImage(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 手相画像解析（シミュレーション）
+        function analyzePalmImage(imageData) {
+            showScreen('analysisScreen');
+            
+            // キャンバスに画像を表示
+            const canvas = document.getElementById('palmCanvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = function() {
+                // キャンバスサイズを調整
+                const aspectRatio = img.height / img.width;
+                canvas.width = 300;
+                canvas.height = 300 * aspectRatio;
+                
+                // 画像を描画
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                
+                // 解析シミュレーション
+                setTimeout(() => {
+                    simulatePalmAnalysis();
+                }, 2000);
+            };
+            
+            img.src = imageData;
+        }
+
+        // 手相解析シミュレーション
+        function simulatePalmAnalysis() {
+            // ランダムな解析結果を生成
+            const lifeLine = Math.floor(Math.random() * 40) + 60;
+            const headLine = Math.floor(Math.random() * 40) + 60;
+            const heartLine = Math.floor(Math.random() * 40) + 60;
+            const fateLine = Math.floor(Math.random() * 40) + 50;
+            
+            // UIを更新
+            document.getElementById('lifeLine').textContent = lifeLine;
+            document.getElementById('headLine').textContent = headLine;
+            document.getElementById('heartLine').textContent = heartLine;
+            document.getElementById('fateLine').textContent = fateLine;
+            
+            // 解析結果から性格スコアを算出
+            userScores = {
+                creativity: Math.min(100, headLine + Math.floor(Math.random() * 20)),
+                sensitivity: Math.min(100, heartLine + Math.floor(Math.random() * 20)),
+                adventure: Math.min(100, fateLine + Math.floor(Math.random() * 30)),
+                social: Math.min(100, (lifeLine + heartLine) / 2 + Math.floor(Math.random() * 20)),
+                relaxation: Math.min(100, lifeLine + Math.floor(Math.random() * 20)),
+                gourmet: Math.min(100, (lifeLine + heartLine) / 2 + Math.floor(Math.random() * 25)),
+                nature: Math.min(100, (lifeLine + fateLine) / 2 + Math.floor(Math.random() * 25))
+            };
+            
+            setTimeout(() => {
+                showResult();
+            }, 3000);
+        }
+
+        // 質問表示
+        function showQuestion() {
+            if (currentQuestionIndex >= QUESTIONS.length) {
+                calculateResult();
+                return;
+            }
+            
+            const question = QUESTIONS[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = '';
+            
+            question.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.onclick = () => selectAnswer(index);
+                choicesContainer.appendChild(button);
+            });
+            
+            // プログレスバー更新
+            const progress = ((currentQuestionIndex) / QUESTIONS.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // 戻るボタンの表示切り替え
+            const prevBtn = document.getElementById('prevBtn');
+            if (currentQuestionIndex > 0) {
+                prevBtn.style.display = 'block';
+            } else {
+                prevBtn.style.display = 'none';
+            }
+        }
+
+        // 回答選択
+        function selectAnswer(choiceIndex) {
+            const question = QUESTIONS[currentQuestionIndex];
+            answers[currentQuestionIndex] = choiceIndex;
+            
+            // 重みを加算
+            const weights = question.choices[choiceIndex].weights;
+            for (const [type, weight] of Object.entries(weights)) {
+                if (!userScores[type]) userScores[type] = 0;
+                userScores[type] += weight;
+            }
+            
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        // 前の質問に戻る
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                
+                // 前の回答の重みを取り消し
+                if (answers[currentQuestionIndex] !== undefined) {
+                    const question = QUESTIONS[currentQuestionIndex];
+                    const weights = question.choices[answers[currentQuestionIndex]].weights;
+                    for (const [type, weight] of Object.entries(weights)) {
+                        userScores[type] -= weight;
+                    }
+                    delete answers[currentQuestionIndex];
+                }
+                
+                showQuestion();
+            }
+        }
+
+        // 結果計算
+        function calculateResult() {
+            showResult();
+        }
+
+        // 結果表示
+        function showResult() {
+            // 最も高いスコアのタイプを特定
+            let maxScore = 0;
+            let resultType = 'healing_harmony'; // デフォルト
+            
+            for (const [type, score] of Object.entries(userScores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultType = type;
+                }
+            }
+            
+            const personalityType = PERSONALITY_TYPES[resultType];
+            
+            // 結果画面を更新
+            document.getElementById('resultType').textContent = personalityType.name;
+            document.getElementById('resultDescription').textContent = personalityType.description;
+            
+            // チャート描画
+            drawResultChart(personalityType.traits);
+            
+            // おすすめスポット表示
+            displayRecommendations(resultType);
+            
+            // シェアボタン設定
+            setupShareButtons(personalityType.name);
+            
+            showScreen('resultScreen');
+        }
+
+        // 結果チャート描画
+        function drawResultChart(traits) {
+            const canvas = document.getElementById('resultChart');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 100;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const labels = ['創造性', '感受性', '冒険心', '社交性', '癒し', 'グルメ', '自然愛'];
+            const values = [traits.creativity, traits.sensitivity, traits.adventure, traits.social, traits.relaxation, traits.gourmet, traits.nature];
+            const angleStep = (Math.PI * 2) / labels.length;
+            
+            // 背景の円を描画
+            ctx.strokeStyle = '#e9ecef';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 5; i++) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, (radius / 5) * i, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // 軸線を描画
+            ctx.strokeStyle = '#dee2e6';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < labels.length; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+            
+            // データをプロット
+            ctx.fillStyle = 'rgba(255, 107, 107, 0.3)';
+            ctx.strokeStyle = '#FF6B6B';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            for (let i = 0; i < values.length; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const value = (values[i] / 100) * radius;
+                const x = centerX + Math.cos(angle) * value;
+                const y = centerY + Math.sin(angle) * value;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // ラベルを描画
+            ctx.fillStyle = '#333';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            
+            for (let i = 0; i < labels.length; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const x = centerX + Math.cos(angle) * (radius + 20);
+                const y = centerY + Math.sin(angle) * (radius + 20);
+                
+                ctx.fillText(labels[i], x, y);
+            }
+        }
+
+        // おすすめスポット表示
+        function displayRecommendations(resultType) {
+            const container = document.getElementById('recommendations');
+            container.innerHTML = '';
+            
+            const categories = [
+                { key: 'eat', title: '🍽️ 食べる', icon: '🍽️' },
+                { key: 'see', title: '👀 見る', icon: '👀' },
+                { key: 'play', title: '🎡 遊ぶ', icon: '🎡' }
+            ];
+            
+            categories.forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'recommendation-category';
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'category-title';
+                titleDiv.innerHTML = `<span class="category-icon">${category.icon}</span>${category.title}`;
+                categoryDiv.appendChild(titleDiv);
+                
+                const spotList = document.createElement('div');
+                spotList.className = 'spot-list';
+                
+                // そのタイプに合うスポットを3つ選出
+                const matchingSpots = OKINAWA_SPOTS[category.key]
+                    .filter(spot => spot.types.includes(resultType))
+                    .slice(0, 3);
+                
+                if (matchingSpots.length === 0) {
+                    // タイプに合うスポットがない場合は、ランダムに3つ選出
+                    const randomSpots = OKINAWA_SPOTS[category.key]
+                        .sort(() => Math.random() - 0.5)
+                        .slice(0, 3);
+                    matchingSpots.push(...randomSpots);
+                }
+                
+                matchingSpots.forEach(spot => {
+                    const spotItem = document.createElement('div');
+                    spotItem.className = 'spot-item';
+                    spotItem.innerHTML = `
+                        <div class="spot-name">${spot.name}</div>
+                        <div class="spot-location" style="font-size: 12px; color: #999; margin-bottom: 5px;">${spot.location}</div>
+                        <div class="spot-description">${spot.description}</div>
+                    `;
+                    spotList.appendChild(spotItem);
+                });
+                
+                categoryDiv.appendChild(spotList);
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        // シェアボタン設定
+        function setupShareButtons(resultTypeName) {
+            const shareText = `私の沖縄診断結果は「${resultTypeName}」でした！ #手のひら沖縄`;
+            const shareUrl = window.location.href;
+            
+            document.getElementById('shareTwitter').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+            document.getElementById('shareLine').href = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+        }
+
+        // 診断リスタート
+        function restart() {
+            currentQuestionIndex = 0;
+            answers = {};
+            userScores = {};
+            palmImageData = null;
+            showScreen('startScreen');
+        }
+    </script>
+</body>
+</html>
